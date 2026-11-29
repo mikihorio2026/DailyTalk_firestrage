@@ -1,3 +1,8 @@
+import { getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+//docは保存を指定するための関数 setDocは指定した保存先にデータを書き込む関数
+import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const db = getFirestore(getApp());
 const member = ["中村", "黒木", "岩井", "鶴若", "岩野", "杉原", "小坂", "堀尾", "田村", "武井", "富永", "飯田", "田邊", "松岡", "八木田"];
 const Theme = ["最近気になるニュース", "最近気になるカルチャー", "最近美味しかったもの(食べたいもの)", "最近買ってよかったもの(買いたいもの)", "最近の推し(人・キャラクター・動物)", "おすすめの映像作品(映画・ドラマ・アニメ・YouTube動画)", "ココに行ってきました(行きたい)", "おすすめのYouTubeチャンネル(SNSアカウントでも可)", "おすすめの本(漫画・実用書・自己啓発・雑誌)", "おすすめのアプリ(Webアプリ/サイトでも可)", "フリーテーマ(発言者が自由に喋ってください)", "好きな音楽、アーティストは？", "これを◯◯さんに聞きたい", "週末（昨日）のハイライト", "今日のランチ、何食べます（食べました）？", "もしも1週間、自由に休みが取れたら何する？", "おすすめの「息抜き」方法（ストレス解消法）"];
 // ----------------------------------------------結果を表示
@@ -84,13 +89,11 @@ function saveRecords() {
             content: content
         });
     });
+    //saveplaeにデータを保存　コレクション名：dailyTalk　ドキュメント：table
+    const savePlace = doc(db, "dailyTalk", "table");
 
-    // recordsはそのままではlocalStorageに保存できないのでJSON文字列に変換する
-    const jsonData = JSON.stringify(records);
-    // recordsというkeyでJSON文字列をlocalStorageに保存する
-    localStorage.setItem("records", jsonData);
-
-    console.log(records);
+    // savePlaceにrecordsを書き込む
+    setDoc(savePlace, { records: records });
 }
 
 // 話した内容の改行に合わせて入力欄の高さを調整する
@@ -125,13 +128,23 @@ $("#calendar").on("click", ".delete", function () {
 });
 
 // ----------------------------------------------リロード時に保存済みの記録を表へ戻す
-//もしlocalStorageに「records」という名前の保存データがあったら実行
-if (localStorage.getItem("records")) {
-    // localStorageから文字列を取り出してjsonDataという箱に入れる
-    const jsonData = localStorage.getItem("records");
+// //もしlocalStorageに「records」という名前の保存データがあったら実行
+// if (localStorage.getItem("records")) {
+//     // localStorageから文字列を取り出してjsonDataという箱に入れる
+//     const jsonData = localStorage.getItem("records");
+//     // 文字列を配列に戻す
+//     const records = JSON.parse(jsonData);
 
-    // 文字列を配列に戻す
-    const records = JSON.parse(jsonData);
+//--!--!--!--!--!--!--!--!firestore用に修正--!--!--!--!--!--!--!--!
+//savePlaceにデータの場所を入れる
+const savePlace = doc(db, "dailyTalk", "table");
+//getDoc(savePlace) で データの場所が入った入れ物からデータをsnapshotに入れる
+const snapshot = await getDoc(savePlace);
+
+//snaoshotにデータが存在したら以下の処理を実行
+if (snapshot.exists()) {
+//--!--!--!--!--!--!--!--!firestore用に修正--!--!--!--!--!--!--!--!
+    const records = snapshot.data().records;
 
     // 保存していた記録を1件ずつ取り出して、表へ1行ずつ戻す処理
     records.forEach(function (record) {

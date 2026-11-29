@@ -51,8 +51,27 @@
             </tbody>
         </table>
     </main>
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+        // TODO: Add SDKs for Firebase products that you want to use
+        // https://firebase.google.com/docs/web/setup#available-libraries
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBouNVVCMVD1xsVUusgkWqcLWCy6PTlfoA",
+            authDomain: "dailytalk-c927f.firebaseapp.com",
+            projectId: "dailytalk-c927f",
+            storageBucket: "dailytalk-c927f.firebasestorage.app",
+            messagingSenderId: "902655373462",
+            appId: "1:902655373462:web:498f7be9c6a9c353b792b7"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+    </script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="js/script.js"></script>
+    <script type="module" src="js/script.js"></script>
 </body>
 
 </html>
